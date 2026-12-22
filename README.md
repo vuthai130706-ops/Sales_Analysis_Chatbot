@@ -1,100 +1,125 @@
-# Sales Analysis Chatbot
+# Sales Intelligence Platform
 
-An interactive sales analytics dashboard and rule-based chatbot developed using Python and Streamlit. The system analyses historical Superstore sales data, visualises business performance, and generates monthly sales forecasts using machine learning.
+An interactive business intelligence application that combines sales analytics, machine learning forecasting, and an AI-powered chatbot. Developed using Python and Streamlit, the platform enables users to explore historical Superstore data, monitor business performance, and obtain data-driven insights through natural-language questions.
 
 ---
 
 ## 1. Project Overview
 
-The Sales Analysis Chatbot is designed to help users explore and understand business performance through an interactive dashboard and a conversational interface.
+The Sales Intelligence Platform is designed to support business performance analysis through an interactive dashboard and an AI-powered conversational interface.
 
-Instead of manually calculating business metrics using spreadsheets, users can select a reporting period, view sales and profit visualisations, analyse product and category performance, and ask the chatbot questions about the available sales data.
+Users can select a reporting period, examine sales and profit indicators, analyse product and category performance, explore monthly trends, and generate future sales forecasts.
 
-The project combines data preprocessing, exploratory data analysis, machine learning, business analysis functions, and interactive dashboard development into one application.
+The platform integrates:
+
+- Data preprocessing and validation.
+- Exploratory data analysis.
+- Business performance analysis.
+- Machine learning-based sales forecasting.
+- AI chatbot with function calling.
+- Interactive dashboard development.
 
 ### Project Objectives
 
-- Analyse historical sales and profit performance.
-- Identify trends in monthly sales and profitability.
+- Analyse historical sales and profitability.
+- Identify monthly sales and profit trends.
 - Evaluate product and category performance.
-- Develop a machine learning model to forecast monthly sales.
-- Build a rule-based chatbot to answer supported business questions.
+- Develop and evaluate machine learning models for sales forecasting.
+- Integrate an AI chatbot to retrieve and explain business data.
 - Present analytical results through an interactive dashboard.
 
 ---
 
 ## 2. Main Features
 
-### 2.1 Business Performance Overview
+### 2.1 Business Performance Dashboard
 
-The dashboard presents key business performance indicators, including:
+The dashboard presents key performance indicators, including:
 
-- Total Sales Revenue
-- Total Profit
-- Total Orders
-- Total Quantity Sold
-- Profit Margin
+- Total Sales Revenue.
+- Total Profit.
+- Total Orders.
+- Total Quantity Sold.
+- Profit Margin.
 
-Users can select a reporting period to explore the corresponding business performance.
+Users can select a reporting year or view all available records.
 
 ### 2.2 Sales and Profit Analysis
 
-The application provides visualisations of:
+The platform provides visualisations of:
 
-- Monthly sales revenue trends.
-- Monthly profit trends.
+- Monthly sales revenue.
+- Monthly profit.
 - Historical business performance.
+- Changes in sales and profitability over time.
 
-These visualisations help users identify changes in sales and profitability over time.
+### 2.3 Product and Category Analysis
 
-### 2.3 Product Category Analysis
-
-The system analyses business performance across product categories, including:
+The system provides product and category performance analysis based on:
 
 - Sales revenue.
 - Total profit.
 - Quantity sold.
 - Profit margin.
 
-This allows users to compare category performance and identify differences in profitability.
+The dashboard also displays the top-selling products ranked by sales revenue.
 
-### 2.4 Product Performance Analysis
+### 2.4 Monthly Sales Analysis
 
-The dashboard displays the top-selling products ranked by sales revenue.
+Users can examine monthly sales and profit performance and distinguish completed reporting months from incomplete periods.
 
-Users can also ask the chatbot to retrieve product rankings, including the top 5 and top 10 products.
+December 2026 is identified as Month-to-Date (MTD), based on the analysis cut-off date of 20 December 2026.
 
-### 2.5 Rule-Based Chatbot
+### 2.5 AI-Powered Chatbot
 
-The chatbot uses predefined rules, keyword matching, and intent recognition to answer supported questions about:
+The chatbot uses **Qwen2.5:7b through Ollama** to interpret business questions and generate responses using actual results retrieved from Python business functions.
 
-- Sales performance.
-- Profit analysis.
-- Product rankings.
-- Category performance.
-- Monthly sales.
-- Sales comparisons across years.
+Its capabilities include:
+
+- Natural-language question interpretation.
+- Function calling to retrieve business data.
+- Sales and profit analysis.
+- Product ranking.
+- Category analysis.
+- Monthly sales analysis.
+- Year-over-year comparison.
 - Monthly sales forecasting.
 
-The chatbot does not require a paid OpenAI API key or external generative AI service.
+The chatbot uses a local language model and does not require a paid OpenAI API key.
 
-### 2.6 Multi-Year Sales Comparison
+### 2.6 Function Calling and Input Validation
 
-Users can request sales revenue comparisons between explicitly mentioned years.
+The chatbot integrates an allowlisted set of Python business functions.
 
-The chatbot calculates the difference and percentage change between the selected years.
+The function-calling layer includes:
 
-### 2.7 Monthly Sales Forecasting
+- Seven predefined business functions.
+- Function schema definitions.
+- Argument validation.
+- Reporting-year validation.
+- Product-limit validation.
+- Rejection of unsupported functions and unexpected arguments.
+- Error handling for invalid requests.
 
-The application uses a trained seasonal regression model to estimate sales revenue for the next forecast month.
+This approach ensures that business results are retrieved from the application's data-processing functions rather than being generated as unsupported numerical claims by the language model.
 
-The forecast is displayed on the dashboard and can also be retrieved through the chatbot.
+### 2.7 Question Scope and Forecast Comparison
+
+The chatbot checks whether a question relates to the supported business-analysis domain.
+
+It also validates explicitly requested reporting years and handles forecast questions separately from historical reporting questions.
+
+For forecast comparisons, the chatbot is instructed to compare equivalent reporting periods. For example, a January 2027 forecast should be compared with January 2026 actual sales rather than the full-year 2026 sales total.
+
+### 2.8 Monthly Sales Forecasting
+
+The platform uses a trained seasonal regression model to estimate sales revenue for the next month.
+
+Forecast results are available through both the dashboard and chatbot.
 
 ---
 
 ## 3. Technology Stack
-
-The project was developed using the following technologies:
 
 | Technology | Purpose |
 |---|---|
@@ -103,18 +128,18 @@ The project was developed using the following technologies:
 | Pandas | Data processing and analysis |
 | NumPy | Numerical operations |
 | Matplotlib | Data visualisation |
-| scikit-learn | Machine learning model development |
-| Joblib | Saving and loading the trained model |
-| Python-Calamine | Reading Excel datasets |
 | Altair | Interactive data visualisation |
-
-The chatbot is implemented using Python-based rules and keyword matching rather than a paid external AI API.
+| scikit-learn | Machine learning model development |
+| Joblib | Saving and loading trained models |
+| Python-Calamine | Reading Excel datasets |
+| Ollama | Local language model runtime |
+| Qwen2.5:7b | Natural-language interpretation and function calling |
 
 ---
 
 ## 4. Project Structure
 
-The repository is organised as follows:
+The main repository structure is:
 
 ```text
 Sales_Analysis_Chatbot/
@@ -135,6 +160,8 @@ Sales_Analysis_Chatbot/
 ├── app.py
 ├── business_functions.py
 ├── chatbot.py
+├── function_tools.py
+├── test_function_calling.py
 ├── data_pipeline.py
 ├── ml_model.py
 ├── monthly_analysis.py
@@ -149,8 +176,10 @@ Sales_Analysis_Chatbot/
 | File | Description |
 |---|---|
 | `app.py` | Main Streamlit dashboard application |
-| `business_functions.py` | Reusable functions for business analysis |
-| `chatbot.py` | Rule-based chatbot processing and response generation |
+| `business_functions.py` | Business analysis and data retrieval functions |
+| `chatbot.py` | AI chatbot processing, model interaction and response generation |
+| `function_tools.py` | Function schemas, argument validation and allowlisted tool execution |
+| `test_function_calling.py` | Demonstration script for testing Ollama function calling |
 | `data_pipeline.py` | Data preparation and preprocessing |
 | `monthly_analysis.py` | Monthly sales aggregation and analysis |
 | `ml_model.py` | Machine learning model training and evaluation |
@@ -167,27 +196,27 @@ Sales_Analysis_Chatbot/
 | `monthly_sales.png` | Monthly sales visualisation |
 | `sales_model.pkl` | Saved trained seasonal regression model |
 
-The original source dataset is not included in the public repository. Instructions for obtaining it are provided in Section 6.
+The original source dataset is not included in the public repository. See Section 6 for dataset setup instructions.
 
 ---
 
-## 5. Requirements
+## 5. System Requirements
 
-To run the project locally, the following software is required:
+The project requires:
 
 - Python 3.10 or later.
 - pip package manager.
-- Git, if cloning the repository.
+- Git.
+- Ollama.
+- Qwen2.5:7b model.
 
 The project was developed and tested using Python 3.13.7.
 
 ---
 
-## 6. Installation and Dataset Setup
+## 6. Installation and Setup
 
 ### 6.1 Clone the Repository
-
-Open a terminal and execute:
 
 ```bash
 git clone https://github.com/vuthai130706-ops/Sales_Analysis_Chatbot.git
@@ -202,7 +231,7 @@ For Windows PowerShell:
 py -m venv .venv
 ```
 
-Activate the virtual environment:
+Activate the environment:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -214,7 +243,7 @@ If PowerShell blocks activation, use Command Prompt:
 .venv\Scripts\activate.bat
 ```
 
-### 6.3 Install Dependencies
+### 6.3 Install Python Dependencies
 
 Upgrade pip:
 
@@ -228,20 +257,46 @@ Install the required packages:
 pip install -r requirements.txt
 ```
 
-### 6.4 Download the Source Dataset
+### 6.4 Install and Configure Ollama
+
+Download and install Ollama from:
+
+https://ollama.com/download
+
+After installation, open a terminal and download the required model:
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+Verify that the model is available:
+
+```bash
+ollama list
+```
+
+The chatbot uses the model identifier:
+
+```text
+qwen2.5:7b
+```
+
+Make sure Ollama is running before using the chatbot.
+
+### 6.5 Download the Source Dataset
 
 The project uses the Sample Superstore dataset from Tableau Public.
 
-The original dataset file (`superstore.xls`) is not included in this public repository.
+The original dataset file (`superstore.xls`) is not included in this repository.
 
-To obtain the dataset:
+To obtain it:
 
 1. Visit the [Tableau Sample Data page](https://www.tableau.com/learn/sample-data).
 2. Download the Sample Superstore dataset.
-3. Place the downloaded Excel file inside the project's `data/` directory.
+3. Place the Excel file inside the project's `data/` directory.
 4. Rename the file to `superstore.xls` if necessary.
 
-The expected file location is:
+Expected location:
 
 ```text
 Sales_Analysis_Chatbot/
@@ -249,7 +304,7 @@ Sales_Analysis_Chatbot/
     └── superstore.xls
 ```
 
-**Important:** The application expects the source dataset at `data/superstore.xls`. The file must be placed in this location before running the data loading and business analysis functions.
+**Important:** The application expects the source dataset at `data/superstore.xls`.
 
 The original dataset is excluded from GitHub to avoid redistributing the source file without confirming its applicable redistribution permissions.
 
@@ -257,15 +312,17 @@ The original dataset is excluded from GitHub to avoid redistributing the source 
 
 ## 7. Running the Application
 
-After installing the dependencies and placing the source dataset in the correct directory, run the following command from the project root:
+After installing dependencies, configuring Ollama, and placing the source dataset in the correct directory, run:
 
 ```bash
 streamlit run app.py
 ```
 
-Streamlit will start the application and display a local URL in the terminal.
+Streamlit will display a local URL in the terminal.
 
-Open the displayed URL in a web browser to access the Sales Analysis Chatbot dashboard.
+Open the URL in a web browser to access the Sales Intelligence Dashboard.
+
+Make sure Ollama is running and the `qwen2.5:7b` model is available before testing chatbot functionality.
 
 To stop the application, press:
 
@@ -277,41 +334,63 @@ in the terminal.
 
 ---
 
-## 8. Example Chatbot Questions
+## 8. Available Chatbot Functions
 
-The chatbot supports questions such as:
+The chatbot provides seven predefined business functions:
+
+| Function | Description |
+|---|---|
+| `get_sales_summary` | Retrieves sales revenue, orders, quantity and average sales per record |
+| `get_profit_summary` | Retrieves profit, sales, profit margin and profit-record classifications |
+| `get_top_products` | Retrieves top-selling products |
+| `get_category_analysis` | Analyses sales and profitability by category |
+| `get_monthly_sales` | Retrieves monthly sales and profit |
+| `predict_next_month_sales` | Predicts sales for the next month |
+| `compare_sales_years` | Compares business performance across two reporting years |
+
+### Example Questions
 
 ```text
-Hello
-
 What was the total sales in 2025?
 
-What was the total profit?
+What was the total profit in 2026?
 
 Show me the top 5 best-selling products.
 
-Show me the top 10 best-selling products.
-
-Compare sales and profit across categories.
+Which category generates the highest profit?
 
 What were the monthly sales in 2026?
 
-What was the total sales in 2024 and 2025?
+Compare sales and profit between 2024 and 2025.
 
-Predict next month's sales.
+What is the sales forecast for January 2027?
 
-Help
+Forecast sales for January 2027 and compare the
+predicted sales with January 2026 actual sales.
 ```
 
-### Chatbot Year Selection Logic
+### Reporting-Year Selection Logic
 
 The chatbot follows these rules:
 
-- If a question explicitly mentions a year, that year is used for the analysis.
-- If no year is mentioned, the chatbot uses the reporting year selected on the dashboard.
-- If the requested year has no available records, the chatbot returns a no-data message rather than reporting zero sales as actual results.
+- An explicitly requested reporting year takes priority.
+- If no year is specified, the dashboard reporting-period selection is used.
+- Unsupported reporting years are rejected.
+- Requests outside the supported business-analysis scope receive an appropriate response.
+- Forecast target years are handled separately from historical reporting-year validation.
 
-The chatbot only supports predefined business-analysis intents and may not understand every possible natural-language question.
+### Function Calling Workflow
+
+The chatbot follows this general process:
+
+1. Receive a user's natural-language question.
+2. Check whether the question is within the supported business-analysis scope.
+3. Send the question and available tool definitions to Qwen2.5.
+4. Interpret the model's requested function and arguments.
+5. Validate the requested function and its arguments.
+6. Execute the corresponding Python business function.
+7. Return the function result to the language model.
+8. Generate the final response using the retrieved business data.
 
 ---
 
@@ -353,13 +432,11 @@ December 2026 was excluded from model training because it was incomplete at the 
 
 ### 9.3 Model Evaluation
 
-The models were evaluated using three performance metrics:
+The models were evaluated using:
 
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-- Coefficient of Determination (R²)
-
-The evaluation results are presented below:
+- Mean Absolute Error (MAE).
+- Root Mean Squared Error (RMSE).
+- Coefficient of Determination (R²).
 
 | Model | MAE | RMSE | R² |
 |---|---:|---:|---:|
@@ -376,15 +453,27 @@ The Seasonal Model was selected because it achieved:
 
 Compared with the baseline Linear Regression model, the Seasonal Model reduced MAE by approximately 31.8% and RMSE by approximately 24.0%.
 
-These results indicate that the seasonal model performed better on the held-out test period.
+These results indicate better performance on the held-out test period.
 
 ### 9.5 Forecast Result
 
 The recorded forecast for January 2027 is:
 
-**65,238.36**
+**$65,238.36**
 
-This value is an estimate generated by the trained Seasonal Model, not actual recorded sales.
+Forecast details:
+
+| Item | Value |
+|---|---|
+| Prediction month | January 2027 |
+| Predicted sales | $65,238.36 |
+| Selected model | Model 2 – Seasonal |
+| Training observations | 47 months |
+| Last training month | November 2026 |
+| Analysis cut-off date | 20 December 2026 |
+| Excluded partial month | December 2026 |
+
+This value is a model-generated estimate, not actual recorded sales.
 
 Forecast accuracy may vary depending on future business conditions and sales patterns.
 
@@ -392,13 +481,14 @@ Forecast accuracy may vary depending on future business conditions and sales pat
 
 ## 10. Data Processing and Analysis Considerations
 
-The project applies several data processing and validation steps:
+The project applies the following data processing steps:
 
 - Converts order dates into datetime format.
 - Excludes records after the analysis cut-off date.
-- Aggregates sales data by month for forecasting.
+- Aggregates sales data by month.
 - Uses complete monthly observations for model training.
-- Separates training and testing data chronologically to preserve time order.
+- Separates training and testing data chronologically.
+- Identifies incomplete reporting periods.
 
 The analysis cut-off date is 20 December 2026.
 
@@ -406,42 +496,102 @@ Records dated after this date are excluded from the analysis.
 
 December 2026 is treated as Month-to-Date (MTD) because the month was incomplete at the cut-off date.
 
-The current implementation also calculates the displayed `Average Sales per Transaction` value using average sales per data record. It should not be interpreted as average order value (AOV), which requires aggregating sales by unique order first.
+**Metric interpretation:** The displayed Average Sales per Record is calculated using average sales per data record. It should not be interpreted as Average Order Value (AOV), which requires aggregating sales by unique order first.
 
 ---
 
-## 11. Limitations and Future Improvements
+## 11. Testing and Validation
+
+The project includes validation and functional testing for the business functions and chatbot integration.
+
+### 11.1 Function Tool Validation
+
+The function-calling layer checks:
+
+- Supported function names.
+- Required arguments.
+- Unexpected arguments.
+- Valid reporting years.
+- Integer product limits.
+- Different years for year-over-year comparisons.
+
+Negative test cases include:
+
+- Unsupported reporting year.
+- Decimal reporting year.
+- Boolean reporting year.
+- Invalid product limit.
+- Identical comparison years.
+- Missing required comparison year.
+- Unexpected function arguments.
+- Unknown function name.
+
+### 11.2 Chatbot Scope Validation
+
+The chatbot was tested with an unrelated question:
+
+```text
+Who won the FIFA World Cup in 2022?
+```
+
+The chatbot correctly identified that the question was outside the supported business-analysis scope and did not execute a business function.
+
+### 11.3 Forecast Comparison Validation
+
+The chatbot was also tested with:
+
+```text
+Forecast sales for January 2027 and compare the
+predicted sales with January 2026 actual sales.
+```
+
+The system retrieved:
+
+- January 2027 forecast: $65,238.36.
+- January 2026 actual sales: $44,259.21.
+
+The comparison was calculated using equivalent monthly periods, avoiding an invalid comparison between a monthly forecast and a full-year actual sales total.
+
+---
+
+## 12. Limitations and Future Improvements
 
 ### Current Limitations
 
-- The chatbot relies on predefined keywords and rules, so it cannot understand every possible natural-language question.
+- The chatbot is limited to predefined business-analysis functions.
+- Language model responses depend on the quality of the retrieved business data and function execution.
 - Forecasting is based on historical monthly sales patterns and may not capture unexpected market changes.
-- The source dataset must be obtained separately because it is not included in the public repository.
-- December 2026 is incomplete and is therefore excluded from model training.
+- The source dataset must be obtained separately.
+- December 2026 is incomplete and is excluded from model training.
+- Ollama and the required local model must be installed to use the AI chatbot.
 
 ### Future Improvements
 
 Potential future developments include:
 
-- Expanding chatbot intent recognition and supported question types.
-- Improving the forecasting model using additional business features.
-- Evaluating more machine learning algorithms.
-- Adding more interactive dashboard filters.
-- Improving chatbot response handling for unsupported questions.
-- Updating the dataset and retraining the model when new complete sales data becomes available.
+- Expanding supported business questions and function definitions.
+- Improving chatbot handling of complex analytical requests.
+- Evaluating additional forecasting algorithms.
+- Incorporating more business-related forecasting features.
+- Adding further dashboard filters and visualisations.
+- Updating the dataset and retraining the model as new complete sales data becomes available.
 
 ---
 
-## 12. Source Code Availability
+## 13. Source Code Availability
 
-The complete project source code is publicly available on GitHub.
+The complete project source code is available on GitHub.
 
 **GitHub Repository:**
 
 https://github.com/vuthai130706-ops/Sales_Analysis_Chatbot
 
-The repository includes the Python source files, trained model, generated analysis files, dependency list, and project documentation.
+The repository contains the Python source code, trained model, generated analysis files, dependency list, and project documentation.
 
 ---
 
-**Project Title:** Sales Analysis Chatbot
+**Project Title:** Sales Intelligence Platform  
+**Main Application:** Streamlit Dashboard  
+**AI Model:** Qwen2.5:7b  
+**Forecasting Model:** Seasonal Regression Model  
+**Programming Language:** Python

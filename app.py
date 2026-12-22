@@ -4,7 +4,7 @@ import pandas as pd
 import altair as alt
 import textwrap
 
-from chatbot import process_question
+from chatbot import process_question, get_last_trace
 
 from business_functions import (
     get_sales_summary,
@@ -1160,7 +1160,13 @@ if user_input:
 
             try:
 
-                answer = process_question(user_input, selected_year=year_argument)
+                answer = process_question(
+                    user_input,
+                    selected_year=year_argument
+                )
+
+                # Save Function Calling trace for this interaction
+                st.session_state.last_function_trace = get_last_trace()
 
                 st.markdown(answer)
 
@@ -1179,6 +1185,436 @@ if user_input:
             "content": answer
         }
     )
+
+# =====================================================
+# 14.1 FUNCTION CALLING EXECUTION LOG
+# =====================================================
+
+if "last_function_trace" not in st.session_state:
+    st.session_state.last_function_trace = []
+
+
+with st.expander(
+    "🔍 Function Calling Execution Log",
+    expanded=False
+):
+
+    st.caption(
+        "Audit trail showing how Qwen2.5 selected, "
+        "validated and executed Python business functions."
+    )
+
+    trace = st.session_state.last_function_trace
+
+    # =================================================
+    # 1. EMPTY TRACE
+    # =================================================
+
+    if not trace:
+
+        st.info(
+            "No Function Calling execution has been recorded yet. "
+            "Ask the AI Sales Assistant a data-related question."
+        )
+
+    else:
+
+        # =============================================
+        # 2. EXTRACT EXECUTION STEPS
+        # =============================================
+
+        tool_steps = [
+            item for item in trace
+            if item.get("step") == "tool_execution"
+        ]
+
+        summary_steps = [
+            item for item in trace
+            if item.get("step") == "request_summary"
+        ]
+
+        model_steps = [
+            item for item in trace
+            if item.get("step") == "model_tool_request"
+        ]
+
+        validation_steps = [
+            item for item in trace
+            if item.get("step") == "input_validation"
+        ]
+
+        response_steps = [
+            item for item in trace
+            if item.get("step") == "model_response"
+        ]
+
+        error_steps = [
+            item for item in trace
+            if item.get("step") == "chat_error"
+        ]
+
+        # =============================================
+        # 3. CALCULATE EXECUTION STATISTICS
+        # =============================================
+
+        total_calls = len(tool_steps)
+
+        successful_calls = sum(
+            1 for item in tool_steps
+            if item.get("status") == "success"
+        )
+
+        failed_calls = sum(
+            1 for item in tool_steps
+            if item.get("status") == "error"
+        )
+
+        # =============================================
+        # 4. EXECUTION OVERVIEW
+        # =============================================
+
+        st.markdown("### Execution Overview")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Total Function Calls",
+            total_calls
+        )
+
+        col2.metric(
+            "Successful Calls",
+            successful_calls
+        )
+
+        col3.metric(
+            "Failed Calls",
+            failed_calls
+        )
+
+        # =============================================
+        # 5. EXECUTION STATUS
+        # =============================================
+
+        if failed_calls > 0 or error_steps:
+
+            st.error(
+                "Execution completed with errors. "
+                "Review the failed steps below."
+            )
+
+        elif total_calls > 0:
+
+            st.success(
+                "All executed Python functions completed successfully."
+            )
+
+        else:
+
+            st.warning(
+                "No Python function was executed for this request."
+            )
+
+        st.divider()
+
+        # =============================================
+        # 6. INPUT VALIDATION
+        # =============================================
+
+        st.markdown("### Input Validation")
+
+        if validation_steps:
+
+            for index, item in enumerate(
+                validation_steps,
+                start=1
+            ):
+
+                validation_status = item.get(
+                    "status",
+                    "unknown"
+                )
+
+                explicit_years = item.get(
+                    "explicit_years",
+                    []
+                )
+
+                forecast_intent = item.get(
+                    "forecast_intent",
+                    None
+                )
+
+                if validation_status == "success":
+
+                    st.success(
+                        f"Validation Step {index}: "
+                        "Input validation passed."
+                    )
+
+                    st.caption(
+                        f"Explicit years: {explicit_years}"
+                    )
+
+                    if forecast_intent is not None:
+
+                        st.caption(
+                            f"Forecast intent: {forecast_intent}"
+                        )
+
+                else:
+
+                    st.error(
+                        item.get(
+                            "error",
+                            "Input validation failed."
+                        )
+                    )
+
+        else:
+
+            st.info(
+                "No input validation information available."
+            )
+
+        st.divider()
+
+        # =============================================
+        # 7. PYTHON FUNCTION EXECUTION DETAILS
+        # =============================================
+
+        st.markdown("### Python Function Execution")
+
+        if not tool_steps:
+
+            st.info(
+                "The model did not execute any Python function "
+                "for this request."
+            )
+
+        for index, item in enumerate(
+            tool_steps,
+            start=1
+        ):
+
+            function_name = item.get(
+                "function",
+                "Unknown function"
+            )
+
+            status = item.get(
+                "status",
+                "unknown"
+            )
+
+            duration = item.get(
+                "duration_seconds",
+                0
+            )
+
+            status_icon = (
+                "✅" if status == "success"
+                else "❌"
+            )
+
+            with st.container(border=True):
+
+                # -------------------------------------
+                # Function heading
+                # -------------------------------------
+
+                st.markdown(
+                    f"**{status_icon} Function Call {index}: "
+                    f"`{function_name}`**"
+                )
+
+                st.caption(
+                    f"Round: {item.get('round', '-')}"
+                    f" | Duration: {duration:.4f} seconds"
+                )
+
+                # -------------------------------------
+                # Arguments
+                # -------------------------------------
+
+                st.markdown("**Function Arguments**")
+
+                arguments = item.get(
+                    "arguments",
+                    {}
+                )
+
+                st.json(
+                    arguments,
+                    expanded=True
+                )
+
+                # -------------------------------------
+                # Python result
+                # -------------------------------------
+
+                if status == "success":
+
+                    st.markdown(
+                        "**Python Function Result**"
+                    )
+
+                    result = item.get("result")
+
+                    if result is not None:
+
+                        st.json(
+                            result,
+                            expanded=False
+                        )
+
+                    else:
+
+                        st.info(
+                            "The function completed without "
+                            "returning a displayable result."
+                        )
+
+                    st.success(
+                        "Function executed successfully."
+                    )
+
+                else:
+
+                    st.error(
+                        "Function execution failed: "
+                        + str(
+                            item.get(
+                                "error",
+                                "Unknown execution error"
+                            )
+                        )
+                    )
+
+        st.divider()
+
+        # =============================================
+        # 8. MODEL EXECUTION STEPS
+        # =============================================
+
+        st.markdown("### Model Execution Steps")
+
+        st.write(
+            f"Number of model tool-request rounds: "
+            f"**{len(model_steps)}**"
+        )
+
+        if model_steps:
+
+            for index, item in enumerate(
+                model_steps,
+                start=1
+            ):
+
+                st.write(
+                    f"Round {item.get('round', index)}: "
+                    f"{item.get('tool_count', 0)} "
+                    "tool request(s)"
+                )
+
+                st.caption(
+                    f"Model processing time: "
+                    f"{item.get('duration_seconds', 0):.4f} seconds"
+                )
+
+        else:
+
+            st.info(
+                "No model tool-request rounds were recorded."
+            )
+
+        # =============================================
+        # 9. MODEL RESPONSE
+        # =============================================
+
+        st.divider()
+
+        st.markdown("### Model Response")
+
+        if response_steps:
+
+            latest_response = response_steps[-1]
+
+            st.success(
+                "Qwen2.5 generated a response successfully."
+            )
+
+            st.caption(
+                f"Round: {latest_response.get('round', '-')}"
+                f" | Duration: "
+                f"{latest_response.get('duration_seconds', 0):.4f} seconds"
+            )
+
+        elif error_steps:
+
+            st.error(
+                "The model encountered an error before "
+                "generating a final response."
+            )
+
+            for item in error_steps:
+
+                st.code(
+                    item.get(
+                        "error",
+                        "Unknown model error"
+                    )
+                )
+
+        else:
+
+            st.info(
+                "No final model response was recorded."
+            )
+
+        # =============================================
+        # 10. REQUEST SUMMARY
+        # =============================================
+
+        st.divider()
+
+        st.markdown("### Request Summary")
+
+        if summary_steps:
+
+            summary = summary_steps[-1]
+
+            col1, col2 = st.columns(2)
+
+            col1.metric(
+                "Total Processing Time",
+                (
+                    f"{summary.get('total_duration_seconds', 0):.2f} s"
+                )
+            )
+
+            col2.metric(
+                "Total Tool Calls",
+                summary.get("tool_calls", 0)
+            )
+
+            col3, col4 = st.columns(2)
+
+            col3.metric(
+                "Tool Execution Errors",
+                summary.get("tool_errors", 0)
+            )
+
+            col4.metric(
+                "Model Tool Rounds",
+                summary.get("model_rounds", len(model_steps))
+            )
+
+        else:
+
+            st.warning(
+                "Request summary is unavailable."
+            )
 
 
 # =====================================================
